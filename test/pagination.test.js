@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { paginate } from '../src/pagination.js';
+import { paginate, collectAll } from '../src/pagination.js';
 
 const records = Array.from({ length: 25 }, (_, i) => ({ id: `r${i + 1}`, value: i + 1 }));
 
@@ -24,4 +24,29 @@ test('rejects a limit below one', () => {
 
 test('rejects an unknown cursor', () => {
   assert.throws(() => paginate(records, { after: 'nope' }), /unknown cursor/);
+});
+
+test('cursor is exclusive — no record IDs duplicated across page boundaries', () => {
+  const seen = new Set();
+  let cursor = null;
+
+  for (;;) {
+    const page = paginate(records, { after: cursor, limit: 10 });
+    for (const item of page.items) {
+      assert.ok(!seen.has(item.id), `duplicate record id across pages: ${item.id}`);
+      seen.add(item.id);
+    }
+    if (!page.hasMore) break;
+    cursor = page.nextCursor;
+  }
+
+  assert.equal(seen.size, records.length);
+});
+
+test('collectAll returns every record exactly once', () => {
+  const collected = collectAll(records, { limit: 10 });
+  const ids = collected.map((r) => r.id);
+  const unique = new Set(ids);
+  assert.equal(unique.size, records.length, `expected ${records.length} unique ids, got ${unique.size}`);
+  assert.equal(collected.length, records.length);
 });
