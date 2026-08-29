@@ -1,0 +1,12 @@
+{
+  "name": "cursor-pagination",
+  "version": "1.0.0",
+  "description": "Cursor pagination helper — deliberately contains a bug, used as a test target for the Encore incident agent.",
+  "type": "module",
+  "main": "src/pagination.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "repro": "node scripts/repro.js"
+  },
+  "license": "MIT"
+}
