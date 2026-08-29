@@ -15,7 +15,7 @@ export function paginate(records, { after = null, limit = 10 } = {}) {
     if (index === -1) {
       throw new Error(`unknown cursor: ${after}`);
     }
-    start = index;
+    start = index + 1;
   }
 
   const page = records.slice(start, start + limit);
